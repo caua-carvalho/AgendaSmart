@@ -21,7 +21,7 @@ export async function handleIncomingMessage(
 
   if (!text.trim()) return; // Ignorar mensagens vazias (mídia, etc.)
 
-  logger.info({ remoteJid, text }, 'Mensagem recebida');
+  logger.info('Mensagem recebida', { remoteJid, text });
 
   // 1. Classificar intenção
   const intent = await classifyIntent(text);

@@ -39,7 +39,7 @@ export async function initWhatsApp(): Promise<WASocket> {
     sock = makeWASocket({
       auth: state,
       printQRInTerminal: true,
-      logger: logger.child({ module: 'baileys' }),
+      logger: logger.child({ module: 'baileys' }) as any,
       // Configurações recomendadas para estabilidade
       browser: ['AgendaSmart', 'Chrome', '1.0.0'],
       connectTimeoutMs: 60000,
@@ -63,7 +63,7 @@ export async function initWhatsApp(): Promise<WASocket> {
 
       if (connection === 'close') {
         const shouldReconnect = (lastDisconnect?.error as Boom)?.output?.statusCode !== DisconnectReason.loggedOut;
-        logger.warn({ shouldReconnect, error: lastDisconnect?.error }, 'Conexão fechada');
+        logger.warn('Conexão fechada', { shouldReconnect, error: lastDisconnect?.error });
         sock = null;
         isConnecting = false;
 
@@ -92,7 +92,7 @@ export async function initWhatsApp(): Promise<WASocket> {
         try {
           await handleIncomingMessage(sock!, msg);
         } catch (error) {
-          logger.error({ error, msg }, 'Erro ao processar mensagem');
+          logger.error('Erro ao processar mensagem', { error, msg });
         }
       }
     });
@@ -100,7 +100,7 @@ export async function initWhatsApp(): Promise<WASocket> {
     return sock;
   } catch (error) {
     isConnecting = false;
-    logger.error({ error }, 'Falha ao inicializar WhatsApp');
+    logger.error('Falha ao inicializar WhatsApp', { error });
     throw error;
   }
 }
@@ -118,7 +118,7 @@ export async function sendTextMessage(remoteJid: string, text: string): Promise<
     await sock.sendMessage(remoteJid, { text });
     return true;
   } catch (error) {
-    logger.error({ error, remoteJid }, 'Erro ao enviar mensagem');
+    logger.error('Erro ao enviar mensagem', { error, remoteJid });
     return false;
   }
 }

@@ -25,7 +25,7 @@ const updateServiceSchema = z.object({
 export async function createService(input: CreateServiceInput) {
   const validated = createServiceSchema.parse(input);
 
-  const supabase = createClient(); // Respeita RLS
+  const supabase = await createClient(); // Respeita RLS
 
   const { data, error } = await supabase
     .from('services')
@@ -44,7 +44,7 @@ export async function createService(input: CreateServiceInput) {
 export async function updateService(input: UpdateServiceInput) {
   const validated = updateServiceSchema.parse(input);
 
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('services')
@@ -62,7 +62,7 @@ export async function updateService(input: UpdateServiceInput) {
 }
 
 export async function deleteService(id: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { error } = await supabase
     .from('services')
@@ -74,7 +74,7 @@ export async function deleteService(id: string) {
 }
 
 export async function getServices(): Promise<Service[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('services')
@@ -86,7 +86,7 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function getServiceById(id: string): Promise<Service | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('services')
@@ -104,14 +104,14 @@ export async function getServiceById(id: string): Promise<Service | null> {
 /**
  * Busca serviços simplificados para select no agendamento.
  */
-export async function getServicesForSelect() {
-  const supabase = createClient();
+export async function getServicesForSelect(): Promise<Service[]> {
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('services')
-    .select('id, name, duration_minutes, price')
+    .select('*')
     .order('name', { ascending: true });
 
   if (error) throw new Error(`Erro ao buscar serviços: ${error.message}`);
-  return data ?? [];
+  return (data ?? []) as Service[];
 }

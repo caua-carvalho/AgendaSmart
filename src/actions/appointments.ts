@@ -250,7 +250,7 @@ export async function getDailyAppointments(date?: string): Promise<DailyAppointm
   const dayStart = startOfDay(targetDate).toISOString();
   const dayEnd = endOfDay(targetDate).toISOString();
 
-  const supabase = createClient(); // Usa cookies da sessão - respeita RLS
+  const supabase = await createClient(); // Usa cookies da sessão - respeita RLS
 
   const { data, error } = await supabase
     .from('appointments')
@@ -272,15 +272,15 @@ export async function getDailyAppointments(date?: string): Promise<DailyAppointm
 
   return (data ?? []).map((a) => ({
     id: a.id,
-    patient_name: a.patient.name,
-    patient_phone: a.patient.phone,
-    professional_id: a.professional.id,
-    professional_name: a.professional.name,
-    professional_specialty: a.professional.specialty,
-    service_id: a.service.id,
-    service_name: a.service.name,
-    service_duration: a.service.duration_minutes,
-    service_price: a.service.price,
+    patient_name: a.patient[0]?.name ?? '',
+    patient_phone: a.patient[0]?.phone ?? '',
+    professional_id: a.professional[0]?.id ?? '',
+    professional_name: a.professional[0]?.name ?? '',
+    professional_specialty: a.professional[0]?.specialty ?? '',
+    service_id: a.service[0]?.id ?? '',
+    service_name: a.service[0]?.name ?? '',
+    service_duration: a.service[0]?.duration_minutes ?? 0,
+    service_price: a.service[0]?.price ?? 0,
     start_time: a.start_time,
     end_time: a.end_time,
     status: a.status,

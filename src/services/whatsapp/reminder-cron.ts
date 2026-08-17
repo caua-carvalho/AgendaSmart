@@ -31,8 +31,7 @@ export async function runReminderJob(): Promise<number> {
   const windowStart = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24h
   const windowEnd = new Date(now.getTime() + 25 * 60 * 60 * 1000);   // 25h (janela de 1h)
 
-  logger.info({ windowStart: windowStart.toISOString(), windowEnd: windowEnd.toISOString() },
-    'Iniciando job de lembrete 24h');
+  logger.info('Iniciando job de lembrete 24h', { windowStart: windowStart.toISOString(), windowEnd: windowEnd.toISOString() });
 
   // 1. Buscar agendamentos na janela
   const { data: appointments, error } = await supabase
@@ -50,34 +49,37 @@ export async function runReminderJob(): Promise<number> {
     .lt('start_time', windowEnd.toISOString());
 
   if (error) {
-    logger.error({ error }, 'Erro ao buscar agendamentos para lembrete');
+    logger.error('Erro ao buscar agendamentos para lembrete', { error });
     return 0;
   }
 
   if (!appointments || appointments.length === 0) {
-    logger.info('Nenhum lembrete para enviar');
+    logger.info('Nenhum lembrete para enviar', {});
     return 0;
   }
 
-  logger.info({ count: appointments.length }, 'Agendamentos para lembrete');
+  logger.info('Agendamentos para lembrete', { count: appointments.length });
 
   // 2. Enviar lembrete para cada um
   let sent = 0;
   const toMark: string[] = [];
 
-  for (const apt of appointments as ReminderAppointment[]) {
-    const remoteJid = `${apt.patient.phone}@s.whatsapp.net`;
+  for (const apt of appointments as any[]) {
+    const patient = apt.patient?.[0] ?? { name: 'Paciente', phone: '' };
+    const professional = apt.professional?.[0] ?? { name: '' };
+    const service = apt.service?.[0] ?? { name: '' };
+    const remoteJid = `${patient.phone}@s.whatsapp.net`;
     const dateStr = format(new Date(apt.start_time), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
     const timeStr = format(new Date(apt.start_time), 'HH:mm', { locale: ptBR });
 
     const message =
       `🔔 *Lembrete de Consulta*\n\n` +
-      `Olá, ${apt.patient.name}!\n\n` +
+      `Olá, ${patient.name}!\n\n` +
       `Você tem uma consulta agendada para *amanhã*:\n\n` +
       `📅 *Data:* ${dateStr}\n` +
       `⏰ *Horário:* ${timeStr}\n` +
-      `👨‍⚕️ *Profissional:* ${apt.professional.name}\n` +
-      `🏥 *Serviço:* ${apt.service.name}\n\n` +
+      `👨‍⚕️ *Profissional:* ${professional.name}\n` +
+      `🏥 *Serviço:* ${service.name}\n\n` +
       `Por favor, chegue com 15 minutos de antecedência.\n` +
       `Se precisar cancelar ou reagendar, responda esta mensagem.`;
 
@@ -86,9 +88,9 @@ export async function runReminderJob(): Promise<number> {
     if (success) {
       toMark.push(apt.id);
       sent++;
-      logger.info({ appointmentId: apt.id, phone: apt.patient.phone }, 'Lembrete enviado');
+      logger.info('Lembrete enviado', { appointmentId: apt.id, phone: patient.phone });
     } else {
-      logger.warn({ appointmentId: apt.id, phone: apt.patient.phone }, 'Falha ao enviar lembrete');
+      logger.warn('Falha ao enviar lembrete', { appointmentId: apt.id, phone: patient.phone });
     }
 
     // Rate limiting: pequeno delay entre envios
@@ -103,9 +105,9 @@ export async function runReminderJob(): Promise<number> {
       .in('id', toMark);
 
     if (updateError) {
-      logger.error({ error: updateError }, 'Erro ao marcar lembretes como enviados');
+      logger.error('Erro ao marcar lembretes como enviados', { error: updateError });
     } else {
-      logger.info({ marked: toMark.length }, 'Lembretes marcados como enviados');
+      logger.info('Lembretes marcados como enviados', { marked: toMark.length });
     }
   }
 
@@ -129,7 +131,7 @@ export async function reminderCronHandler(request: Request): Promise<Response> {
     const sent = await runReminderJob();
     return Response.json({ success: true, remindersSent: sent });
   } catch (error) {
-    logger.error({ error }, 'Erro no cron de lembrete');
+    logger.error('Erro no cron de lembrete', { error });
     return Response.json({ success: false, error: 'Erro interno' }, { status: 500 });
   }
 }

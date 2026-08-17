@@ -19,10 +19,33 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+/**
+ * Valida se o redirectTo é seguro (apenas rotas internas).
+ * Previne open redirect para domínios externos.
+ */
+function validateRedirectTo(param: string | null): string {
+  if (!param) return '/dashboard';
+  if (!param.startsWith('/') || param.startsWith('//')) return '/dashboard';
+  try {
+    new URL(param, window.location.origin);
+  } catch {
+    return '/dashboard';
+  }
+  return param;
+}
+
 export default function LoginPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Carregando...</div>}>
+      <LoginForm />
+    </React.Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo') || '/dashboard';
+  const redirectTo = validateRedirectTo(searchParams.get('redirectTo'));
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
 
@@ -42,7 +65,17 @@ export default function LoginPage() {
 
       if (error) throw error;
 
+      // Verificar se a sessão foi estabelecida antes de redirecionar
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        throw new Error('Sessão não estabelecida após login');
+      }
+
       toast({ title: 'Bem-vindo!', description: 'Login realizado com sucesso', variant: 'success' });
+
+      // Pequeno delay para garantir que o cookie foi propagado
+      await new Promise(resolve => setTimeout(resolve, 100));
+
       router.push(redirectTo);
       router.refresh();
     } catch (error) {

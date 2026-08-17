@@ -33,7 +33,7 @@ const updateProfessionalSchema = z.object({
 export async function createProfessional(input: CreateProfessionalInput) {
   const validated = createProfessionalSchema.parse(input);
 
-  const supabase = createClient(); // Respeita RLS - apenas ADMIN passa
+  const supabase = await createClient(); // Respeita RLS - apenas ADMIN passa
 
   const { data, error } = await supabase
     .from('professionals')
@@ -52,7 +52,7 @@ export async function createProfessional(input: CreateProfessionalInput) {
 export async function updateProfessional(input: UpdateProfessionalInput) {
   const validated = updateProfessionalSchema.parse(input);
 
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('professionals')
@@ -70,7 +70,7 @@ export async function updateProfessional(input: UpdateProfessionalInput) {
 }
 
 export async function deleteProfessional(id: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { error } = await supabase
     .from('professionals')
@@ -82,7 +82,7 @@ export async function deleteProfessional(id: string) {
 }
 
 export async function getProfessionals(): Promise<Professional[]> {
-  const supabase = createClient(); // Leitura autenticada
+  const supabase = await createClient(); // Leitura autenticada
 
   const { data, error } = await supabase
     .from('professionals')
@@ -94,7 +94,7 @@ export async function getProfessionals(): Promise<Professional[]> {
 }
 
 export async function getProfessionalById(id: string): Promise<Professional | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('professionals')
@@ -113,14 +113,14 @@ export async function getProfessionalById(id: string): Promise<Professional | nu
  * Busca profissionais com working_hours populado para uso no select do agendamento.
  * Retorna versão simplificada.
  */
-export async function getProfessionalsForSelect() {
-  const supabase = createClient();
+export async function getProfessionalsForSelect(): Promise<Professional[]> {
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from('professionals')
-    .select('id, name, specialty')
+    .select('*')
     .order('name', { ascending: true });
 
   if (error) throw new Error(`Erro ao buscar profissionais: ${error.message}`);
-  return data ?? [];
+  return (data ?? []) as Professional[];
 }

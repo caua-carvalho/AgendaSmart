@@ -16,7 +16,7 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet: { name: string; value: string; options: any }[]) {
           cookiesToSet.forEach(({ name, value, options }) =>
             request.cookies.set(name, value)
           );
@@ -48,8 +48,12 @@ export async function middleware(request: NextRequest) {
 
   if (isLogin && session) {
     const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/dashboard';
+    // Validação de segurança: apenas redireciona para rotas internas
+    const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+      ? redirectTo
+      : '/dashboard';
     const url = request.nextUrl.clone();
-    url.pathname = redirectTo;
+    url.pathname = safeRedirect;
     url.searchParams.delete('redirectTo');
     return NextResponse.redirect(url);
   }

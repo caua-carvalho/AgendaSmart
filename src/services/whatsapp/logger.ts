@@ -48,7 +48,7 @@ class Logger {
     const reset = '\x1b[0m';
 
     const prefix = `${colors[level]}[${level.toUpperCase()}]${reset}`;
-    const ctx = Object.keys(entry.meta).length > 0 ? ` ${JSON.stringify(entry.meta)}` : '';
+    const ctx = entry.meta && Object.keys(entry.meta).length > 0 ? ` ${JSON.stringify(entry.meta)}` : '';
 
     console.log(`${entry.timestamp} ${prefix} ${message}${ctx}`);
   }

@@ -30,7 +30,7 @@ async function main() {
       process.exit(0);
     });
   } catch (error) {
-    logger.error({ error }, 'Falha fatal ao iniciar WhatsApp');
+    logger.error('Falha fatal ao iniciar WhatsApp', { error });
     process.exit(1);
   }
 }

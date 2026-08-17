@@ -61,7 +61,9 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
     load();
   }, []);
 
-  const form = useForm<CreateFormData | UpdateFormData>({
+  type FormData = CreateFormData & { status?: 'PENDING' | 'CONFIRMED' | 'CANCELLED' };
+
+  const form = useForm<FormData>({
     resolver: zodResolver(isEdit ? updateAppointmentSchema : createAppointmentSchema),
     defaultValues: isEdit
       ? {
@@ -71,7 +73,7 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
           professional_id: initialData.professional_id,
           service_id: initialData.service_id,
           start_time: initialData.start_time,
-        }
+        } as FormData
       : {
           patient_name: '',
           patient_phone: '',
@@ -166,7 +168,7 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
 
           <div className="space-y-2">
             <Label htmlFor="professional_id">Profissional</Label>
-            <Select onValueChange={form.setValue('professional_id')} defaultValue={form.getValues('professional_id')}>
+            <Select onValueChange={(value) => form.setValue('professional_id', value)} defaultValue={form.getValues('professional_id')}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
@@ -185,7 +187,7 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
 
           <div className="space-y-2">
             <Label htmlFor="service_id">Serviço</Label>
-            <Select onValueChange={form.setValue('service_id')} defaultValue={form.getValues('service_id')}>
+            <Select onValueChange={(value) => form.setValue('service_id', value)} defaultValue={form.getValues('service_id')}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
@@ -204,7 +206,7 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
 
           <div className="space-y-2">
             <Label htmlFor="start_time">Data e Hora</Label>
-            <Select onValueChange={form.setValue('start_time')} defaultValue={form.getValues('start_time')}>
+            <Select onValueChange={(value) => form.setValue('start_time', value)} defaultValue={form.getValues('start_time')}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione data e hora" />
               </SelectTrigger>
@@ -224,7 +226,7 @@ export function AppointmentForm({ initialData, onSuccess, onClose }: Appointment
           {isEdit && (
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
-              <Select onValueChange={form.setValue('status')} defaultValue={form.getValues('status')}>
+              <Select onValueChange={(value) => form.setValue('status', value as 'PENDING' | 'CONFIRMED' | 'CANCELLED')} defaultValue={form.getValues('status')}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>

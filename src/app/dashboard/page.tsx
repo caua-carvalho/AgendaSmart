@@ -7,6 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { Plus, ChevronLeft, ChevronRight, Calendar, Clock, User, Stethoscope, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
@@ -18,6 +19,7 @@ import { ProfessionalForm } from '@/components/forms/professional-form';
 import { ServiceForm } from '@/components/forms/service-form';
 import { DailyAppointmentItem, AppointmentStatus, Professional, Service } from '@/types/database';
 import { formatDateTimeBR, formatTimeBR, formatCurrencyBR, getStatusConfig } from '@/lib/utils';
+import { createClient } from '@/lib/supabase/client';
 
 const TABS = [
   { id: 'today', label: 'Hoje' },
@@ -41,6 +43,18 @@ export default function DashboardPage() {
   const [editService, setEditService] = React.useState<Service | null>(null);
   const [professionals, setProfessionals] = React.useState<Professional[]>([]);
   const [services, setServices] = React.useState<Service[]>([]);
+
+  // Verificar sessão no cliente como fallback de segurança
+  React.useEffect(() => {
+    async function checkAuth() {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        router.push('/login');
+      }
+    }
+    checkAuth();
+  }, [router]);
 
   // Determina a data alvo baseada na aba
   const getTargetDate = () => {

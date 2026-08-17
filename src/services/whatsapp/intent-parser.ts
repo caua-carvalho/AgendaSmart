@@ -31,7 +31,7 @@ export async function classifyIntent(text: string): Promise<IntentResult> {
     try {
       return await classifyWithLLM(text);
     } catch (error) {
-      logger.warn({ error }, 'Falha no LLM, usando fallback regex');
+      logger.warn('Falha no LLM, usando fallback regex', { error });
     }
   }
 
